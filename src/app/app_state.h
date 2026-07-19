@@ -6,9 +6,6 @@
 #include "core/wifi.h"
 #include "core/network.h"
 
-// ------------------------------------------------------------
-//  СОСТОЯНИЯ ПРОГРАММЫ
-// ------------------------------------------------------------
 enum AppState {
     STATE_MENU,
     STATE_WIFI_SELECT,
@@ -20,9 +17,6 @@ enum AppState {
     STATE_FILE_VIEWER
 };
 
-// ------------------------------------------------------------
-//  ГЛОБАЛЬНЫЕ ПЕРЕМЕННЫЕ (объявление — extern!)
-// ------------------------------------------------------------
 extern AppState g_state;
 
 // Wi-Fi
@@ -47,9 +41,6 @@ class TextViewer;
 extern FileManager g_file_manager;
 extern TextViewer g_text_viewer;
 
-// ------------------------------------------------------------
-//  ФУНКЦИИ
-// ------------------------------------------------------------
 void set_state(AppState new_state);
 void reset_capture_state();
 void reset_scan_state();

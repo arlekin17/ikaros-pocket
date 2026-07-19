@@ -42,9 +42,10 @@ void TextViewer::scroll_left() {
 }
 
 void TextViewer::scroll_right() {
-    // Максимальный offset для всего файла — по самой длинной строке
-    int global_max_offset = std::max(0, max_line_len_ - VIEWER_WIDTH);
-    if (current_offset_ < global_max_offset) {
+    // ИСПРАВЛЕНО: Максимальный отступ = длина самой длинной строки + 10 символов запаса - ширина экрана
+    int max_offset = std::max(0, max_line_len_ + 10 - VIEWER_WIDTH);
+    
+    if (current_offset_ < max_offset) {
         current_offset_++;
     }
 }

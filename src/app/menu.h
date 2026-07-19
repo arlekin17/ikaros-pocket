@@ -8,6 +8,6 @@ void action_convert();
 void action_decrypt();
 void action_scan();
 void action_schedule();
-void action_files();//<-УЖЕ ЕСТЬ В MENU.H
+void action_files();
 
 #endif

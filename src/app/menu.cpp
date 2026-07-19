@@ -3,7 +3,6 @@
 #include "core/wifi.h"
 #include "core/crypto.h"
 #include "core/network.h"
-#include "core/schedule.h"
 #include "core/capture.h"
 #include "core/file_manager.h"
 #include <iostream>
@@ -14,10 +13,9 @@ const std::string MENU_NAMES[] = {
     "Convert",
     "Decrypt",
     "Scan",
-    "Schedule",
     "Files"
 };
-const int MENU_ITEMS = 6;
+const int MENU_ITEMS = 5;
 
 void action_files() {
     std::cout << "\033[0;32m▶ RUN: File Manager\033[0m" << std::endl;
@@ -61,20 +59,10 @@ void action_scan() {
     scan_thread.detach();
 }
 
-void action_schedule() {
-    std::cout << "\033[0;32m▶ RUN: Schedule\033[0m" << std::endl;
-    if (fetch_schedule("2944", "2026-04-13", "2026-04-14")) {
-        show_schedule();
-    } else {
-        std::cout << "\033[0;31mFailed to load schedule\033[0m" << std::endl;
-    }
-}
-
 void (*menu_actions[])() = {
     action_capture,
     action_convert,
     action_decrypt,
     action_scan,
-    action_schedule,
     action_files
 };

@@ -4,6 +4,7 @@
 #include "ui/sdl_display.h"
 #include <SDL2/SDL_image.h>
 int g_port_scroll = 0;
+static int menu_scroll_offset = 0;
 // ============================================================
 //   ЦВЕТА
 // ============================================================
@@ -14,25 +15,24 @@ const SDL_Color COLOR_DIM = {64, 64, 64, 255};
 const SDL_Color COLOR_TITLE = {0, 255, 255, 255};
 const SDL_Color COLOR_SUCCESS = {0, 255, 0, 255};
 const SDL_Color COLOR_WAITING = {255, 255, 0, 255};
-
+// ============================================================
+//   ГЛОБАЛЬНЫЕ ПЕРЕМЕННЫЕ
+// ============================================================
+extern const int SCREEN_W;
+extern const int SCREEN_H;
 // ============================================================
 //   РАЗМЕРЫ ЭКРАНА (128x128)
 // ============================================================
 const int SCREEN_W = 128;
 const int SCREEN_H = 128;
-const int MENU_ITEMS = 6;
-const int MENU_VISIBLE = 4;   // сколько пунктов меню видно
+const int MENU_ITEMS = 5;
+const int MENU_VISIBLE = 4;
 
-// Прокрутка меню
-static int menu_scroll_offset = 0;
-
-// Пункты меню
 const std::string MENU_NAMES[] = {
     "Capture",
     "Convert",
     "Decrypt",
     "Scan",
-    "Schedule",
     "Files"
 };
 

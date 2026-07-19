@@ -7,30 +7,20 @@
 #include "core/file_manager.h"
 #include "core/text_viewer.h"
 #include <iostream>
-#include <thread>   
+#include <thread>
 #include "ui/sdl_display.h"
 
-// ============================================================
-//   ПРОКРУТКА ПОРТОВ В NMAP (ГЛОБАЛЬНАЯ)
-// ============================================================
-extern int g_port_scroll;   // объявлена в sdl_display.cpp
-
-// Массив названий меню (объявлен в sdl_display.cpp)
+extern int g_port_scroll;
 extern const std::string MENU_NAMES[];
 
-// Антидребезг
 static Uint32 g_last_keypress_time = 0;
 
 void handle_keydown(SDL_Keycode key, int& selected) {
-    // Антидребезг — защита от двойного срабатывания
     Uint32 now = SDL_GetTicks();
     if (now - g_last_keypress_time < 150) return;
     g_last_keypress_time = now;
 
     switch (key) {
-        // ==========================================
-        //   НАВИГАЦИЯ ВВЕРХ
-        // ==========================================
         case SDLK_UP:
             if (g_state == STATE_MENU) {
                 if (selected > 0) selected--;
@@ -52,9 +42,6 @@ void handle_keydown(SDL_Keycode key, int& selected) {
             }
             break;
 
-        // ==========================================
-        //   НАВИГАЦИЯ ВНИЗ
-        // ==========================================
         case SDLK_DOWN:
             if (g_state == STATE_MENU) {
                 if (selected < MENU_ITEMS - 1) selected++;
@@ -83,14 +70,12 @@ void handle_keydown(SDL_Keycode key, int& selected) {
             }
             break;
 
-        // ==========================================
-        //   НАВИГАЦИЯ ВЛЕВО
-        // ==========================================
         case SDLK_LEFT:
             if (g_state == STATE_FILE_MANAGER) {
-                g_file_manager.go_up();   // ← на уровень выше
+                g_file_manager.go_up();
             } else if (g_state == STATE_FILE_VIEWER) {
-                g_state = STATE_FILE_MANAGER;   // ← выход из просмотра
+                // ИСПРАВЛЕНО: теперь стрелка влево только скроллит текст, а не выходит из файла
+                g_text_viewer.scroll_left();
             } else if (g_state == STATE_SCAN_RESULTS) {
                 int current = get_current_device_index();
                 if (current > 0) {
@@ -100,12 +85,8 @@ void handle_keydown(SDL_Keycode key, int& selected) {
             }
             break;
 
-        // ==========================================
-        //   НАВИГАЦИЯ ВПРАВО
-        // ==========================================
         case SDLK_RIGHT:
             if (g_state == STATE_FILE_MANAGER) {
-                // Попытка войти в папку или открыть файл
                 const auto& entries = g_file_manager.get_entries();
                 int idx = g_file_manager.get_selected_index();
                 if (idx >= 0 && idx < (int)entries.size()) {
@@ -113,7 +94,6 @@ void handle_keydown(SDL_Keycode key, int& selected) {
                     if (entry.is_directory) {
                         g_file_manager.enter_selected();
                     } else {
-                        // Открываем файл как текст
                         std::string filepath = g_file_manager.get_current_path() + "/" + entry.name;
                         if (g_text_viewer.load_file(filepath)) {
                             g_state = STATE_FILE_VIEWER;
@@ -123,6 +103,9 @@ void handle_keydown(SDL_Keycode key, int& selected) {
                         }
                     }
                 }
+            } else if (g_state == STATE_FILE_VIEWER) {
+                // ДОБАВЛЕНО: реакция на правую стрелку для скролла текста
+                g_text_viewer.scroll_right();
             } else if (g_state == STATE_SCAN_RESULTS) {
                 int current = get_current_device_index();
                 if (current < (int)get_scan_results().size() - 1) {
@@ -132,9 +115,6 @@ void handle_keydown(SDL_Keycode key, int& selected) {
             }
             break;
 
-        // ==========================================
-        //   ВЫБОР / ЗАПУСК (КНОПКА 1, ENTER, SPACE)
-        // ==========================================
         case SDLK_1:
         case SDLK_RETURN:
         case SDLK_SPACE:
@@ -145,8 +125,7 @@ void handle_keydown(SDL_Keycode key, int& selected) {
                     case 1: action_convert(); break;
                     case 2: action_decrypt(); break;
                     case 3: action_scan(); break;
-                    case 4: action_schedule(); break;
-                    case 5: action_files(); break;
+                    case 4: action_files(); break;
                 }
             } 
             else if (g_state == STATE_WIFI_SELECT) {
@@ -166,7 +145,7 @@ void handle_keydown(SDL_Keycode key, int& selected) {
                 
                 std::cout << "▶ Starting capture on: " << net.essid << std::endl;
                 
-                std::thread capture_thread([interface, net]() {
+                std::thread capture_thread([&]() {
                     start_real_capture(interface, net.bssid, net.channel, net.essid);
                 });
                 capture_thread.detach();
@@ -176,16 +155,9 @@ void handle_keydown(SDL_Keycode key, int& selected) {
             else if (g_state == STATE_CAPTURE_SUCCESS) {
                 g_state = STATE_MENU;
                 reset_capture_state();
-            } 
-            else if (g_state == STATE_FILE_MANAGER) {
-                // Отправка выбранного файла по SCP
-                g_file_manager.send_selected_file("user", "192.168.1.100", 22, "/remote/path");
             }
             break;
 
-        // ==========================================
-        //   КНОПКА 2 — ОТМЕНА / ВЫХОД
-        // ==========================================
         case SDLK_2:
             if (g_state == STATE_CAPTURING) {
                 std::cout << "▶ Capture stopped by user" << std::endl;
@@ -199,9 +171,6 @@ void handle_keydown(SDL_Keycode key, int& selected) {
             }
             break;
 
-        // ==========================================
-        //   КНОПКА 3 — НАЗАД / ДОМОЙ
-        // ==========================================
         case SDLK_3:
             if (g_state == STATE_WIFI_SELECT) {
                 g_state = STATE_MENU;
@@ -226,7 +195,6 @@ void handle_keydown(SDL_Keycode key, int& selected) {
             break;
 
         case SDLK_ESCAPE:
-            // Выход из программы (можно добавить позже)
             break;
 
         default:

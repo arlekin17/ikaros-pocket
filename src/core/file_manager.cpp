@@ -8,7 +8,7 @@
 namespace fs = std::filesystem;
 
 FileManager::FileManager()
-    : current_path_(fs::path(getenv("HOME"))),  // ← Старт в ~/
+    : current_path_(fs::path(getenv("HOME"))),
       selected_index_(0),
       transfer_in_progress_(false),
       scroll_offset_(0),
@@ -75,7 +75,6 @@ bool FileManager::enter_selected() {
 bool FileManager::go_up() {
     fs::path parent = fs::path(current_path_).parent_path();
 
-    // Если родитель пустой или равен текущему пути — не выходим за пределы
     if (parent.empty() || parent == current_path_) {
         return false;
     }
@@ -86,38 +85,6 @@ bool FileManager::go_up() {
 void FileManager::go_home() {
     std::string home = std::string(getenv("HOME"));
     load_directory(home);
-}
-
-bool FileManager::send_selected_file(const std::string& remote_user,
-                                     const std::string& remote_ip,
-                                     int remote_port,
-                                     const std::string& remote_path) {
-    if (entries_.empty() || selected_index_ < 0 || selected_index_ >= (int)entries_.size()) {
-        return false;
-    }
-
-    const auto& entry = entries_[selected_index_];
-
-    if (entry.is_directory) {
-        std::cerr << "Cannot send a directory" << std::endl;
-        return false;
-    }
-
-    std::string local_path = current_path_ + "/" + entry.name;
-    std::string remote_dest = remote_user + "@" + remote_ip + ":" + remote_path + "/" + entry.name;
-
-    transfer_in_progress_ = true;
-
-    std::string cmd = "scp -P " + std::to_string(remote_port) + " " +
-                      local_path + " " + remote_dest + " 2>&1";
-
-    std::cout << "Uploading: " << entry.name << " to " << remote_ip << std::endl;
-
-    int result = std::system(cmd.c_str());
-
-    transfer_in_progress_ = false;
-
-    return result == 0;
 }
 
 const std::string& FileManager::get_current_path() const {
