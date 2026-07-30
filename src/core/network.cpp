@@ -23,7 +23,7 @@ bool g_scan_complete = false;
 
 std::vector<PortInfo> scan_networks_nmap(const std::string& target) {
     std::vector<PortInfo> results;
-    std::string start_nmap = "nmap -T4 " + shellEscape(target) + " 2>/dev/null | grep -E '^[0-9]+/tcp' | awk '{print $1, $2, $3}'";
+    std::string start_nmap = "nmap -T4 -p- " + shellEscape(target) + " 2>/dev/null | grep -E '^[0-9]+/tcp' | awk '{print $1, $2, $3}'";
 
     FILE* pipe = popen(start_nmap.c_str(), "r");
     if (!pipe) {
