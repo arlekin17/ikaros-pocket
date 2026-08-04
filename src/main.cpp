@@ -21,6 +21,7 @@ int g_selected = 0;
 AppState g_state = STATE_MENU;
 
 // === Обработчик команд от веб-интерфейса ===
+// === Обработчик команд от веб-интерфейса ===
 void handle_web_command(const std::string& command) {
 #ifndef WEB_MODE
     // Если есть SDL, притворяемся нажатием клавиш
@@ -29,17 +30,21 @@ void handle_web_command(const std::string& command) {
     else if (command == "ENTER") handle_keydown(SDLK_RETURN, g_selected);
     else if (command == "BACK")  handle_keydown(SDLK_3, g_selected);
 #else
-    // Если WEB_MODE, управляем состоянием напрямую (без SDL кодов)
-    if (command == "LEFT" && g_selected > 0) {
-        g_selected--;
+    // WEB_MODE: Управляем напрямую, так как SDL кодов нет
+    const int MAX_MENU_ITEMS = 6; // Жёстко задаём количество пунктов (как в menu.cpp)
+    
+    if (command == "LEFT") {
+        if (g_selected > 0) g_selected--;
+        else g_selected = MAX_MENU_ITEMS - 1; // Зацикливание
     }
-    else if (command == "RIGHT" && g_selected < MENU_ITEMS - 1) {
-        g_selected++;
+    else if (command == "RIGHT") {
+        if (g_selected < MAX_MENU_ITEMS - 1) g_selected++;
+        else g_selected = 0; // Зацикливание
     }
     else if (command == "ENTER") {
-        // Здесь можно вызвать action_capture() и т.д. напрямую, 
-        // или оставить как есть, если event_handler поддерживает это.
         std::cout << "[WEB] Action triggered for index: " << g_selected << std::endl;
+        // Если нужно, здесь можно вызвать функции напрямую:
+        // if (g_selected == 0) action_capture();
     }
     else if (command == "BACK") {
         g_state = STATE_MENU;
