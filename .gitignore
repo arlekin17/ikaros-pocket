@@ -3,28 +3,39 @@
 *.o
 *.obj
 *.out
-emulator
+build/
+dist/
 
 # Dependencies
 node_modules/
+venv/
+.venv/
+__pycache__/
+.mypy_cache/
+.pytest_cache/
+target/
+.gradle/
 
 # Logs and temp files
 *.log
 *.tmp
+*.swp
+
+# Editors
+.vscode/
+.idea/
 
 # Environment
 .env
 .env.local
 *.env.*
 
-# Editors
-.vscode/
-.idea/
+# Coverage
+coverage/
+htmlcov/
+.coverage
 
-# Build directories
-build/
-dist/
-
-# Original rules preserved
-*.log
+# System files
+.DS_Store
+Thumbs.db
 ```

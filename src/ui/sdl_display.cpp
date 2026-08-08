@@ -1,5 +1,6 @@
 #include "app/app_state.h"
 #include "core/network.h"
+#ifndef USE_DEVICE_DISPLAY
 #include <iostream>
 #include "ui/sdl_display.h"
 #include <SDL2/SDL_image.h>
@@ -27,6 +28,7 @@ const int SCREEN_W = 128;
 const int SCREEN_H = 128;
 const int MENU_ITEMS = 5;
 const int MENU_VISIBLE = 4;
+#endif // USE_DEVICE_DISPLAY
 
 const std::string MENU_NAMES[] = {
     "Capture",
@@ -40,6 +42,7 @@ const std::string MENU_NAMES[] = {
 extern void draw_file_manager();
 extern void draw_file_viewer();
 
+#ifndef USE_DEVICE_DISPLAY
 // ============================================================
 //   ГЛОБАЛЬНЫЕ SDL
 // ============================================================
@@ -574,3 +577,4 @@ void render_frame(int selected) {
 
     SDL_RenderPresent(g_renderer);
 }
+#endif // USE_DEVICE_DISPLAY

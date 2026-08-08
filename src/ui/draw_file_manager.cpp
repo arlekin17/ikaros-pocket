@@ -2,6 +2,7 @@
 #include "app/app_state.h"
 #include "core/file_manager.h"
 #include "core/text_viewer.h"
+#ifndef USE_DEVICE_DISPLAY
 #include <SDL2/SDL.h>
 #include <string>
 #include <algorithm>
@@ -172,3 +173,4 @@ void draw_file_viewer() {
     draw_text(5, SCREEN_H - 15, pos, dim, 10);
     draw_text(60, SCREEN_H - 15, "<- -> scroll", dim, 10);
 }
+#endif // USE_DEVICE_DISPLAY

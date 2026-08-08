@@ -24,9 +24,9 @@ emulate: $(SOURCES)
 web: $(SOURCES)
 	$(CXX) $(CXXFLAGS) -DWEB_MODE $(SOURCES) -o web-server
 
-# Сборка для Raspberry Pi Zero (с дисплеем ST7735S и GPIO кнопками)
+# Сборка для Raspberry Pi Zero (с дисплеем ST7735S и GPIO кнопками через spidev и /dev/gpiomem)
 device: $(SOURCES)
-	$(CXX) $(CXXFLAGS) -DUSE_DEVICE_DISPLAY $(SOURCES) -o $(TARGET) -lwiringPi
+	$(CXX) $(CXXFLAGS) -DUSE_DEVICE_DISPLAY $(SOURCES) -o $(TARGET)
 
 # Очистка
 clean:
