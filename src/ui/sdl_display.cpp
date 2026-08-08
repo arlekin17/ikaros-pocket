@@ -4,10 +4,17 @@
 #include <iostream>
 #include "ui/sdl_display.h"
 #include <SDL2/SDL_image.h>
+#endif // USE_DEVICE_DISPLAY
+
+// ============================================================
+//   ГЛОБАЛЬНЫЕ ПЕРЕМЕННЫЕ (доступны везде)
+// ============================================================
 int g_port_scroll = 0;
 static int menu_scroll_offset = 0;
+
+#ifndef USE_DEVICE_DISPLAY
 // ============================================================
-//   ЦВЕТА
+//   ЦВЕТА (только для SDL)
 // ============================================================
 const SDL_Color COLOR_BG = {0, 0, 0, 255};
 const SDL_Color COLOR_TEXT = {0, 255, 0, 255};
@@ -17,18 +24,14 @@ const SDL_Color COLOR_TITLE = {0, 255, 255, 255};
 const SDL_Color COLOR_SUCCESS = {0, 255, 0, 255};
 const SDL_Color COLOR_WAITING = {255, 255, 0, 255};
 // ============================================================
-//   ГЛОБАЛЬНЫЕ ПЕРЕМЕННЫЕ
-// ============================================================
-extern const int SCREEN_W;
-extern const int SCREEN_H;
-// ============================================================
 //   РАЗМЕРЫ ЭКРАНА (128x128)
 // ============================================================
 const int SCREEN_W = 128;
 const int SCREEN_H = 128;
+#endif // USE_DEVICE_DISPLAY
+
 const int MENU_ITEMS = 5;
 const int MENU_VISIBLE = 4;
-#endif // USE_DEVICE_DISPLAY
 
 const std::string MENU_NAMES[] = {
     "Capture",

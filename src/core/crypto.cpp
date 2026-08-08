@@ -11,7 +11,7 @@
 #include "ui/st7735_display.h"
 #include "ui/st7735_render.h"
 #else
-#include "ui/sdl_display.h"    // ← для draw_decrypt_menu
+#include "ui/sdl_display.h"    // ← для draw_decrypt_menu, draw_networks_menu
 #endif
 
 //-----------------------------------------------------

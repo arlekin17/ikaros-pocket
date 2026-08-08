@@ -9,12 +9,15 @@
 #include <iostream>
 #include <thread>
 
-#ifndef USE_DEVICE_DISPLAY
+#ifdef USE_DEVICE_DISPLAY
+#include "ui/st7735_render.h"
+#else
 #include "ui/sdl_display.h"
 #endif
 
 extern int g_port_scroll;
 extern const std::string MENU_NAMES[];
+extern const int MENU_ITEMS;
 
 static Uint32 g_last_keypress_time = 0;
 
