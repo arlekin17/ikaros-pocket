@@ -9,8 +9,15 @@
 #include "app/event_handler.h"
 #include "web_server.h"
 
-// === 2. Графика и дисплей (нужны ТОЛЬКО для локальной сборки) ===
-#ifndef WEB_MODE
+// === 2. Графика и дисплей ===
+#ifdef USE_DEVICE_DISPLAY
+    // Режим Raspberry Pi: используем только ST7735S + GPIO
+    #include "ui/st7735_display.h"
+    #include "core/gpio_input.h"
+    #include "ui/st7735_render.h"
+    #include "core/splash.h"
+#else
+    // Режим эмулятора: используем SDL2
     #include <SDL2/SDL.h>
     #include "ui/sdl_display.h"
     #include "core/splash.h"
@@ -18,19 +25,18 @@
 
 // === Глобальные переменные состояния ===
 int g_selected = 0;
-AppState g_state = STATE_MENU;
+// AppState g_state = STATE_MENU;  // Определено в app_state.cpp
 
 // === Обработчик команд от веб-интерфейса ===
-// === Обработчик команд от веб-интерфейса ===
 void handle_web_command(const std::string& command) {
-#ifndef WEB_MODE
-    // Если есть SDL, притворяемся нажатием клавиш
+#ifdef USE_DEVICE_DISPLAY
+    // Режим Raspberry Pi: используем GPIO кнопки
     if (command == "LEFT")  handle_keydown(SDLK_LEFT, g_selected);
     else if (command == "RIGHT") handle_keydown(SDLK_RIGHT, g_selected);
     else if (command == "ENTER") handle_keydown(SDLK_RETURN, g_selected);
     else if (command == "BACK")  handle_keydown(SDLK_3, g_selected);
 #else
-    // WEB_MODE: Управляем напрямую, так как SDL кодов нет
+    // WEB_MODE / Эмулятор: Управляем напрямую, так как SDL кодов нет
     const int MAX_MENU_ITEMS = 6; // Жёстко задаём количество пунктов (как в menu.cpp)
     
     if (command == "LEFT") {
@@ -55,8 +61,16 @@ void handle_web_command(const std::string& command) {
 int main(int argc, char* argv[]) {
     std::cout << "🚀 Starting Ikaros-Pocket..." << std::endl;
 
-    // --- Инициализация дисплея (только для локальной версии) ---
-#ifndef WEB_MODE
+    // --- Инициализация дисплея ---
+#ifdef USE_DEVICE_DISPLAY
+    // Режим Raspberry Pi: инициализируем ST7735S дисплей
+    if (!st7735_init()) {
+        std::cerr << "❌ Failed to initialize ST7735S display" << std::endl;
+        return 1;
+    }
+    show_splash_screen_st7735();
+#else
+    // Режим эмулятора: инициализируем SDL2
     if (!init_display()) {
         std::cerr << "❌ Failed to initialize display" << std::endl;
         return 1;
@@ -75,6 +89,11 @@ int main(int argc, char* argv[]) {
     set_state(STATE_MENU);
     bool running = true;
 
+#ifdef USE_DEVICE_DISPLAY
+    // Инициализация GPIO кнопок
+    gpio_input_init();
+#endif
+
 #ifndef WEB_MODE
     SDL_Event event;
 #endif
@@ -82,7 +101,22 @@ int main(int argc, char* argv[]) {
     // --- Главный цикл ---
     while (running) {
         
-#ifndef WEB_MODE
+#ifdef USE_DEVICE_DISPLAY
+        // 1. Обработка GPIO кнопок (Raspberry Pi режим)
+        uint8_t key_mask = gpio_read_keys();
+        if (key_mask != 0) {
+            // Определяем нажатую кнопку и преобразуем в SDL код
+            int action = gpio_key_to_action(key_mask);
+            if (action != KEY_NONE) {
+                handle_keydown(action, g_selected);
+            }
+            // Небольшая задержка для антидребезга
+            std::this_thread::sleep_for(std::chrono::milliseconds(50));
+        }
+        
+        // 2. Отрисовка кадра на ST7735S
+        render_frame_st7735(g_selected);
+#elif !defined(WEB_MODE)
         // 1. Обработка локальных событий (клавиатура/окно)
         while (SDL_PollEvent(&event)) {
             if (event.type == SDL_QUIT) {
@@ -95,7 +129,7 @@ int main(int argc, char* argv[]) {
         
         // 2. Отрисовка кадра
         render_frame(g_selected);
-        update_display();
+        SDL_RenderPresent(g_renderer);
 #else
         // 1. В веб-режиме просто спим, чтобы не грузить CPU на 100%
         // Веб-сервер работает в отдельном потоке и обрабатывает запросы
@@ -106,7 +140,10 @@ int main(int argc, char* argv[]) {
     // --- Очистка при выходе ---
     web_server.stop();
     
-#ifndef WEB_MODE
+#ifdef USE_DEVICE_DISPLAY
+    gpio_input_cleanup();
+    st7735_cleanup();
+#elif !defined(WEB_MODE)
     cleanup_display();
 #endif
 

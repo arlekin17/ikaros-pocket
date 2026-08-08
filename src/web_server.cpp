@@ -9,8 +9,10 @@
 #include <arpa/inet.h>
 
 // Внешние переменные из твоего приложения
-extern std::string g_current_state_json;  // JSON состояние приложения
 extern void handle_web_command(const std::string& cmd);  // Обработчик команд
+
+// Глобальная переменная для JSON состояния (определена здесь)
+std::string g_current_state_json = "{}";
 
 WebServer::WebServer(int port) : port(port), server_fd(-1), running(false) {}
 

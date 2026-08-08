@@ -1,0 +1,30 @@
+```
+# Compiled and build artifacts
+*.o
+*.obj
+*.out
+emulator
+
+# Dependencies
+node_modules/
+
+# Logs and temp files
+*.log
+*.tmp
+
+# Environment
+.env
+.env.local
+*.env.*
+
+# Editors
+.vscode/
+.idea/
+
+# Build directories
+build/
+dist/
+
+# Original rules preserved
+*.log
+```

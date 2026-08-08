@@ -22,11 +22,11 @@ emulate: $(SOURCES)
 
 # Веб-версия (без SDL2, только веб-интерфейс)
 web: $(SOURCES)
-	$(CXX) $(CXXFLAGS) $(SOURCES) -o web-server
+	$(CXX) $(CXXFLAGS) -DWEB_MODE $(SOURCES) -o web-server
 
-# Сборка для Raspberry Pi Zero (с SDL2 для локального дисплея)
+# Сборка для Raspberry Pi Zero (с дисплеем ST7735S и GPIO кнопками)
 device: $(SOURCES)
-	$(CXX) $(CXXFLAGS) -DUSE_DEVICE_DISPLAY $(SOURCES) -o $(TARGET) -lSDL2 -lSDL2_ttf -lSDL2_image
+	$(CXX) $(CXXFLAGS) -DUSE_DEVICE_DISPLAY $(SOURCES) -o $(TARGET) -lwiringPi
 
 # Очистка
 clean:
@@ -38,5 +38,5 @@ help:
 	@echo "Доступные цели:"
 	@echo "  make emulate  - Запуск эмулятора на ПК (SDL2)"
 	@echo "  make web      - Веб-версия (без дисплея, управление через браузер)"
-	@echo "  make device   - Сборка для Raspberry Pi Zero (с дисплеем)"
+	@echo "  make device   - Сборка для Raspberry Pi Zero (с дисплеем ST7735S и GPIO)"
 	@echo "  make clean    - Очистка скомпилированных файлов"
