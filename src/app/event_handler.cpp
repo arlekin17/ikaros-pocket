@@ -8,7 +8,10 @@
 #include "core/text_viewer.h"
 #include <iostream>
 #include <thread>
+
+#ifndef USE_DEVICE_DISPLAY
 #include "ui/sdl_display.h"
+#endif
 
 extern int g_port_scroll;
 extern const std::string MENU_NAMES[];
@@ -16,9 +19,17 @@ extern const std::string MENU_NAMES[];
 static Uint32 g_last_keypress_time = 0;
 
 void handle_keydown(SDL_Keycode key, int& selected) {
+#ifndef USE_DEVICE_DISPLAY
     Uint32 now = SDL_GetTicks();
     if (now - g_last_keypress_time < 150) return;
     g_last_keypress_time = now;
+#else
+    // Для device режима используем простую задержку без SDL
+    static Uint32 last_time = 0;
+    Uint32 now = 0; // Заглушка, реальное время не нужно для GPIO кнопок
+    if (now - last_time < 150) return;
+    last_time = now;
+#endif
 
     switch (key) {
         case SDLK_UP:

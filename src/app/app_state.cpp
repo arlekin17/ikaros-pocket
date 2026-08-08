@@ -9,6 +9,9 @@ std::vector<WiFiNetwork> g_wifi_networks;
 int g_wifi_selected = 0;
 int g_wifi_scroll = 0;
 
+// Переменная прокрутки для результатов сканирования портов
+int g_port_scroll = 0;
+
 std::string g_current_essid;
 bool g_capture_success = false;
 std::string g_capture_status = "";

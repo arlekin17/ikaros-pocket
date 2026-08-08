@@ -3,6 +3,10 @@
 
 #include <string>
 
+// Глобальные переменные меню
+extern const std::string MENU_NAMES[];
+extern const int MENU_ITEMS;
+
 void action_capture();
 void action_convert();
 void action_decrypt();

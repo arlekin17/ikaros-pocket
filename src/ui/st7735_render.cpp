@@ -491,6 +491,66 @@ static void draw_scan_results_st7735() {
 }
 
 // ============================================================
+//   ОТРИСОВКА МЕНЮ ДЕШИФРОВКИ
+// ============================================================
+
+void draw_decrypt_menu_st7735(int selected) {
+    st7735_clear(COLOR_BLACK);
+    st7735_draw_string(20, 2, "DECRYPT", COLOR_CYAN);
+    st7735_draw_line(10, 14, 118, 14, COLOR_DARK_GRAY);
+    
+    st7735_draw_string(15, 25, "Local", selected == 0 ? COLOR_YELLOW : COLOR_GREEN);
+    st7735_draw_string(15, 40, "SSH", selected == 1 ? COLOR_YELLOW : COLOR_GREEN);
+    
+    if (selected == 0) {
+        st7735_draw_string(5, 25, ">", COLOR_YELLOW);
+    } else {
+        st7735_draw_string(5, 40, ">", COLOR_YELLOW);
+    }
+    
+    st7735_draw_string(10, SCREEN_HEIGHT - 10, "ENT-select", COLOR_DARK_GRAY);
+    st7735_update_display();
+}
+
+// ============================================================
+//   ОТРИСОВКА МЕНЮ СЕТЕЙ
+// ============================================================
+
+void draw_networks_menu_st7735(const std::vector<WiFiNetwork>& networks, int selected, int scroll_offset) {
+    st7735_clear(COLOR_BLACK);
+    st7735_draw_string(15, 2, "SELECT NET", COLOR_CYAN);
+    st7735_draw_line(10, 14, 118, 14, COLOR_DARK_GRAY);
+    
+    int start_y = 18;
+    int line_height = 14;
+    int max_visible = 6;
+    
+    for (int i = 0; i < max_visible && i < (int)networks.size(); i++) {
+        int idx = scroll_offset + i;
+        if (idx >= (int)networks.size()) break;
+        
+        int y = start_y + i * line_height;
+        bool is_selected = (idx == selected);
+        
+        std::string display = networks[idx].essid;
+        if (display.empty()) display = "<hidden>";
+        if (display.length() > 18) display = display.substr(0, 18);
+        
+        if (is_selected) {
+            st7735_draw_string(2, y, ">", COLOR_YELLOW);
+            st7735_draw_string(12, y, display, COLOR_YELLOW);
+        } else {
+            st7735_draw_string(12, y, display, COLOR_GREEN);
+        }
+    }
+    
+    std::string page = std::to_string(selected + 1) + "/" + std::to_string(networks.size());
+    st7735_draw_string(SCREEN_WIDTH - 40, SCREEN_HEIGHT - 10, page, COLOR_DARK_GRAY);
+    
+    st7735_update_display();
+}
+
+// ============================================================
 //   ГЛАВНЫЙ РЕНДЕРИНГ
 // ============================================================
 

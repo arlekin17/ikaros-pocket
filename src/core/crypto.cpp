@@ -1,12 +1,18 @@
 #include "crypto.h"
 #include "utils.h"
 #include "input.h"      // ← для get_keypress, disable_raw_mode
-#include "ui/sdl_display.h"    // ← для draw_decrypt_menu
 #include <iostream>
 #include <cstdlib>
 #include <fstream>
 #include <string>
 #include <filesystem>
+
+#ifdef USE_DEVICE_DISPLAY
+#include "ui/st7735_display.h"
+#include "ui/st7735_render.h"
+#else
+#include "ui/sdl_display.h"    // ← для draw_decrypt_menu
+#endif
 
 //-----------------------------------------------------
 //              Конвертация .cap → .22000
@@ -70,28 +76,45 @@ void decrypt_wpa() {
     // Путь к папке с хэшами
     const char* home = std::getenv("HOME");
     std::string handshake_dir = std::string(home) + "/Automated-WPA2-Handshake-Cracking-Script/handshake";
-    
+
     int local_or_server = 0;  // 0 = локально, 1 = сервер
     int running = 1;
 
+#ifdef USE_DEVICE_DISPLAY
+    draw_decrypt_menu_st7735(local_or_server);
+#else
     draw_decrypt_menu(local_or_server);  // эту функцию лучше вынести в display.cpp
+#endif
 
     while (running) {
         int key = get_keypress();  // из input.h
-        
+
         switch (key) {
             case 1000:
-                if (local_or_server > 0) { local_or_server--; draw_decrypt_menu(local_or_server); }
+                if (local_or_server > 0) { 
+                    local_or_server--; 
+#ifdef USE_DEVICE_DISPLAY
+                    draw_decrypt_menu_st7735(local_or_server);
+#else
+                    draw_decrypt_menu(local_or_server);
+#endif
+                }
                 break;
             case 1001:
-                if (local_or_server < 1) { local_or_server++; draw_decrypt_menu(local_or_server); }
+                if (local_or_server < 1) { 
+                    local_or_server++; 
+#ifdef USE_DEVICE_DISPLAY
+                    draw_decrypt_menu_st7735(local_or_server);
+#else
+                    draw_decrypt_menu(local_or_server);
+#endif
+                }
                 break;
             case 2000:
                 running = 0;
                 break;
         }
     }
-    
     disable_raw_mode();  // из input.h
     std::cout << "Пожалуйста введите имя файла (без расширения): ";
     std::string file_name;

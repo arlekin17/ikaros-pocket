@@ -1,7 +1,12 @@
 #include "wifi.h"
 #include "utils.h"
-#include "ui/sdl_display.h"
 #include "input.h"
+#ifdef USE_DEVICE_DISPLAY
+#include "ui/st7735_display.h"
+#include "ui/st7735_render.h"
+#else
+#include "ui/sdl_display.h"
+#endif
 #include <iostream>
 #include <cstdlib>
 #include <thread>
@@ -181,11 +186,16 @@ void capture_wpa_handshake() {
     int scroll_offset = 0;
     int running = 1;
     
+
+#ifdef USE_DEVICE_DISPLAY
+    draw_networks_menu_st7735(networks, selected, scroll_offset);
+#else
     draw_networks_menu(networks, selected, scroll_offset);
-    
+#endif
+
     while (running) {
         int key = get_keypress();
-        
+
         switch (key) {
             case 1000:
                 if (selected > 0) {
@@ -193,24 +203,32 @@ void capture_wpa_handshake() {
                     if (selected < scroll_offset) {
                         scroll_offset = selected;
                     }
+#ifdef USE_DEVICE_DISPLAY
+                    draw_networks_menu_st7735(networks, selected, scroll_offset);
+#else
                     draw_networks_menu(networks, selected, scroll_offset);
+#endif
                 }
                 break;
-                
+
             case 1001:
                 if (selected < (int)networks.size() - 1) {
                     selected++;
                     if (selected >= scroll_offset + 10) {
                         scroll_offset = selected - 9;
                     }
+#ifdef USE_DEVICE_DISPLAY
+                    draw_networks_menu_st7735(networks, selected, scroll_offset);
+#else
                     draw_networks_menu(networks, selected, scroll_offset);
+#endif
                 }
                 break;
-                
+
             case 2000:
                 running = 0;
                 break;
-                
+
             case 'q':
             case 'Q':
                 std::cout << "Сканирование отменено" << std::endl;
