@@ -8,20 +8,22 @@
 #include "core/text_viewer.h"
 #include <iostream>
 #include <thread>
-#include "ui/sdl_display.h"
+#include <chrono>
 
 extern int g_port_scroll;
 extern const std::string MENU_NAMES[];
 
-static Uint32 g_last_keypress_time = 0;
+static std::chrono::steady_clock::time_point g_last_keypress_time;
 
-void handle_keydown(SDL_Keycode key, int& selected) {
-    Uint32 now = SDL_GetTicks();
-    if (now - g_last_keypress_time < 150) return;
+void handle_keydown(InputKey key, int& selected) {
+    auto now = std::chrono::steady_clock::now();
+    if (std::chrono::duration_cast<std::chrono::milliseconds>(now - g_last_keypress_time).count() < 150) {
+        return;
+    }
     g_last_keypress_time = now;
 
     switch (key) {
-        case SDLK_UP:
+        case InputKey::Up:
             if (g_state == STATE_MENU) {
                 if (selected > 0) selected--;
             } else if (g_state == STATE_WIFI_SELECT) {
@@ -42,7 +44,7 @@ void handle_keydown(SDL_Keycode key, int& selected) {
             }
             break;
 
-        case SDLK_DOWN:
+        case InputKey::Down:
             if (g_state == STATE_MENU) {
                 if (selected < MENU_ITEMS - 1) selected++;
             } else if (g_state == STATE_WIFI_SELECT) {
@@ -70,11 +72,10 @@ void handle_keydown(SDL_Keycode key, int& selected) {
             }
             break;
 
-        case SDLK_LEFT:
+        case InputKey::Left:
             if (g_state == STATE_FILE_MANAGER) {
                 g_file_manager.go_up();
             } else if (g_state == STATE_FILE_VIEWER) {
-                // ИСПРАВЛЕНО: теперь стрелка влево только скроллит текст, а не выходит из файла
                 g_text_viewer.scroll_left();
             } else if (g_state == STATE_SCAN_RESULTS) {
                 int current = get_current_device_index();
@@ -85,7 +86,7 @@ void handle_keydown(SDL_Keycode key, int& selected) {
             }
             break;
 
-        case SDLK_RIGHT:
+        case InputKey::Right:
             if (g_state == STATE_FILE_MANAGER) {
                 const auto& entries = g_file_manager.get_entries();
                 int idx = g_file_manager.get_selected_index();
@@ -104,7 +105,6 @@ void handle_keydown(SDL_Keycode key, int& selected) {
                     }
                 }
             } else if (g_state == STATE_FILE_VIEWER) {
-                // ДОБАВЛЕНО: реакция на правую стрелку для скролла текста
                 g_text_viewer.scroll_right();
             } else if (g_state == STATE_SCAN_RESULTS) {
                 int current = get_current_device_index();
@@ -115,9 +115,8 @@ void handle_keydown(SDL_Keycode key, int& selected) {
             }
             break;
 
-        case SDLK_1:
-        case SDLK_RETURN:
-        case SDLK_SPACE:
+        case InputKey::Key1:
+        case InputKey::Enter:
             if (g_state == STATE_MENU) {
                 std::cout << "▶ RUN: " << MENU_NAMES[selected] << std::endl;
                 switch (selected) {
@@ -158,7 +157,7 @@ void handle_keydown(SDL_Keycode key, int& selected) {
             }
             break;
 
-        case SDLK_2:
+        case InputKey::Key2:
             if (g_state == STATE_CAPTURING) {
                 std::cout << "▶ Capture stopped by user" << std::endl;
                 stop_real_capture();
@@ -171,7 +170,7 @@ void handle_keydown(SDL_Keycode key, int& selected) {
             }
             break;
 
-        case SDLK_3:
+        case InputKey::Key3:
             if (g_state == STATE_WIFI_SELECT) {
                 g_state = STATE_MENU;
                 std::cout << "▶ Returned to menu" << std::endl;
@@ -192,9 +191,6 @@ void handle_keydown(SDL_Keycode key, int& selected) {
                 g_state = STATE_FILE_MANAGER;
                 std::cout << "▶ Exited file viewer" << std::endl;
             }
-            break;
-
-        case SDLK_ESCAPE:
             break;
 
         default:

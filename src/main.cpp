@@ -3,73 +3,52 @@
 #include <chrono>
 #include <string>
 
-// === 1. Основная логика приложения (всегда нужна) ===
 #include "app/app_state.h"
 #include "app/menu.h"
 #include "app/event_handler.h"
+#include "ui/spi_display.h"
+#include "core/gpio_input.h"
+#include "core/splash.h"
 #include "web_server.h"
 
-// === 2. Графика, дисплей и GPIO (нужны ТОЛЬКО для локальной/device сборки) ===
-#ifndef WEB_MODE
-    #include <SDL2/SDL.h>
-    #include "ui/sdl_display.h"
-    #include "core/splash.h"
-    #include "core/gpio_input.h" // === НОВОЕ: Подключаем управление кнопками ===
-#endif
-
-// === Глобальные переменные состояния ===
+// Глобальная переменная для меню (используется в event_handler)
 int g_selected = 0;
-// Примечание: g_state лучше оставить в app_state.cpp, чтобы избежать multiple definition, 
-// но если у тебя так работает, оставляем. Если будет ошибка линковки, убери отсюда AppState g_state.
 
-// === Обработчик команд от веб-интерфейса ===
+// Обработчик веб-команд (использует handle_keydown с InputKey)
 void handle_web_command(const std::string& command) {
-#ifndef WEB_MODE
-    // Если есть SDL, притворяемся нажатием клавиш (это вызовет handle_keydown из event_handler.cpp)
-    if (command == "LEFT")  handle_keydown(SDLK_LEFT, g_selected);
-    else if (command == "RIGHT") handle_keydown(SDLK_RIGHT, g_selected);
-    else if (command == "UP") handle_keydown(SDLK_UP, g_selected);
-    else if (command == "DOWN") handle_keydown(SDLK_DOWN, g_selected);
-    else if (command == "ENTER") handle_keydown(SDLK_RETURN, g_selected);
-    else if (command == "BACK")  handle_keydown(SDLK_3, g_selected);
-#else
-    // WEB_MODE: Управляем напрямую, так как SDL кодов нет
-    const int MAX_MENU_ITEMS = 6; // Жёстко задаём количество пунктов (как в menu.cpp)
-    
-    if (command == "LEFT" || command == "UP") {
-        if (g_selected > 0) g_selected--;
-        else g_selected = MAX_MENU_ITEMS - 1; // Зацикливание
+    InputKey key = InputKey::None;
+    if (command == "UP")    key = InputKey::Up;
+    else if (command == "DOWN")  key = InputKey::Down;
+    else if (command == "LEFT")  key = InputKey::Left;
+    else if (command == "RIGHT") key = InputKey::Right;
+    else if (command == "ENTER") key = InputKey::Enter;
+    else if (command == "KEY1")  key = InputKey::Key1;
+    else if (command == "KEY2")  key = InputKey::Key2;
+    else if (command == "BACK")  key = InputKey::Key3;
+    else {
+        std::cout << "[WEB] Unknown command: " << command << std::endl;
+        return;
     }
-    else if (command == "RIGHT" || command == "DOWN") {
-        if (g_selected < MAX_MENU_ITEMS - 1) g_selected++;
-        else g_selected = 0; // Зацикливание
-    }
-    else if (command == "ENTER") {
-        std::cout << "[WEB] Action triggered for index: " << g_selected << std::endl;
-    }
-    else if (command == "BACK") {
-        g_state = STATE_MENU;
-    }
-#endif
+    handle_keydown(key, g_selected);
 }
 
 int main(int argc, char* argv[]) {
     std::cout << "🚀 Starting Ikaros-Pocket..." << std::endl;
 
-    // --- Инициализация дисплея и GPIO (только для локальной/device версии) ---
-#ifndef WEB_MODE
+    // Инициализация дисплея через SPI
     if (!init_display()) {
-        std::cerr << "❌ Failed to initialize display" << std::endl;
+        std::cerr << "❌ Failed to initialize SPI display" << std::endl;
         return 1;
     }
-    
-    // === НОВОЕ: Инициализация физических кнопок ===
-    init_gpio_input();
-    
-    show_splash_screen();
-#endif
 
-    // --- Запуск веб-сервера (работает ВСЕГДА) ---
+    // Инициализация GPIO кнопок
+    if (!init_gpio_input()) {
+        std::cerr << "⚠️ GPIO input initialization failed, continuing without buttons" << std::endl;
+    }
+
+    show_splash_screen();
+
+    // Запуск веб-сервера
     WebServer web_server(8080);
     if (!web_server.start()) {
         std::cerr << "⚠️ Failed to start web server on port 8080" << std::endl;
@@ -80,51 +59,24 @@ int main(int argc, char* argv[]) {
     set_state(STATE_MENU);
     bool running = true;
 
-#ifndef WEB_MODE
-    SDL_Event event;
-#endif
-
-    // --- Главный цикл ---
+    // Главный цикл
     while (running) {
-        
-#ifndef WEB_MODE
-        // 1. Обработка локальных событий (клавиатура/окно для эмулятора)
-        while (SDL_PollEvent(&event)) {
-            if (event.type == SDL_QUIT) {
-                running = false;
-            }
-            else if (event.type == SDL_KEYDOWN) {
-                handle_keydown(event.key.keysym.sym, g_selected);
-            }
+        // 1. Обработка физических кнопок (GPIO)
+        InputKey key = poll_gpio_buttons();
+        if (key != InputKey::None) {
+            handle_keydown(key, g_selected);
         }
-        
-        // === НОВОЕ: Обработка физических кнопок (для Raspberry Pi) ===
-        // poll_gpio_buttons() вернёт SDLK_UP, SDLK_RETURN и т.д., или SDLK_UNKNOWN
-        SDL_Keycode gpio_key = poll_gpio_buttons();
-        if (gpio_key != SDLK_UNKNOWN) {
-            handle_keydown(gpio_key, g_selected); // Передаём в тот же обработчик, что и клавиатуру!
-        }
-        
-        // 2. Отрисовка кадра
+
+        // 2. Отрисовка кадра (через SPI)
         render_frame(g_selected);
-        
-        // Небольшая задержка, чтобы не грузить CPU на 100% при опросе sysfs
-        std::this_thread::sleep_for(std::chrono::milliseconds(10));
-#else
-        // 1. В веб-режиме просто спим, чтобы не грузить CPU на 100%
-        // Веб-сервер работает в отдельном потоке и обрабатывает запросы
-        std::this_thread::sleep_for(std::chrono::milliseconds(100));
-#endif
+
+        // Небольшая задержка для снижения нагрузки на CPU
+        std::this_thread::sleep_for(std::chrono::milliseconds(20));
     }
 
-    // --- Очистка при выходе ---
     web_server.stop();
-    
-#ifndef WEB_MODE
-    // === НОВОЕ: Очистка GPIO перед выходом ===
     cleanup_gpio_input();
     cleanup_display();
-#endif
 
     std::cout << "👋 Ikaros-Pocket shut down cleanly." << std::endl;
     return 0;
