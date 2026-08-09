@@ -23,22 +23,21 @@ LDLIBS_COMMON = -pthread
 MAIN_SOURCE = $(SRC_DIR)/main.cpp
 WEB_SOURCE = $(SRC_DIR)/web_server.cpp
 
-# Общие core-файлы.
-#
-# ВАЖНО:
-#   - gpio_input.cpp нужен только для device-сборки
-#   - старый gpio_inpit.cpp исключаем на всякий случай
-#   - splash.cpp пока исключаем, так как новый main его не использует,
-#     и он может тянуть SDL
-#
+# Core-файлы (исключаем старый ошибочный gpio_inpit.cpp)
 CORE_SOURCES := $(filter-out \
-    $(SRC_DIR)/core/gpio_input.cpp \
-    $(SRC_DIR)/core/gpio_inpit.cpp \
-    $(SRC_DIR)/core/splash.cpp, \
+    $(SRC_DIR)/core/gpio_inpit.cpp, \
     $(wildcard $(SRC_DIR)/core/*.cpp))
 
 APP_SOURCES := $(wildcard $(SRC_DIR)/app/*.cpp)
 
+# UI для SPI
+UI_SPI_SOURCE = $(SRC_DIR)/ui/spi_display.cpp
+
+# Дополнительные файлы
+SPLASH_SOURCE = $(SRC_DIR)/core/splash.cpp
+GPIO_SOURCE = $(SRC_DIR)/core/gpio_input.cpp
+
+# Общие источники (без UI и GPIO, т.к. они добавляются отдельно в цель)
 COMMON_SOURCES := \
     $(MAIN_SOURCE) \
     $(WEB_SOURCE) \
@@ -46,82 +45,29 @@ COMMON_SOURCES := \
     $(APP_SOURCES)
 
 # ============================================================
-#   UI-БЭКЕНДЫ
-# ============================================================
-
-# PC / SDL emulator
-UI_SDL_SOURCE = $(SRC_DIR)/ui/sdl_display.cpp
-
-# Raspberry Pi / framebuffer
-UI_FB_SOURCE = $(SRC_DIR)/ui/fb_display.cpp
-
-# GPIO нужен только для Pi/device
-GPIO_SOURCE = $(SRC_DIR)/core/gpio_input.cpp
-
-# ============================================================
-#   НАБОРЫ ФАЙЛОВ ДЛЯ ЦЕЛЕЙ
-# ============================================================
-
-EMULATE_SOURCES = \
-    $(COMMON_SOURCES) \
-    $(UI_SDL_SOURCE)
-
-DEVICE_SOURCES = \
-    $(COMMON_SOURCES) \
-    $(UI_FB_SOURCE) \
-    $(GPIO_SOURCE)
-
-WEB_SOURCES = \
-    $(COMMON_SOURCES)
-
-# ============================================================
 #   ЦЕЛИ
 # ============================================================
 
-.PHONY: all emulate web device clean help
+.PHONY: all device clean help
 
-all: emulate
-
-# ------------------------------------------------------------
-#   PC / SDL emulator
-# ------------------------------------------------------------
-emulate: $(EMULATE_SOURCES)
-	@echo "🔨 Building SDL emulator..."
-	$(CXX) $(CXXFLAGS) -DUSE_SDL_DISPLAY $^ -o emulator \
-	    $(LDLIBS_COMMON) \
-	    -lSDL2 \
-	    -lSDL2_ttf \
-	    -lSDL2_image
-	@echo "✅ Emulator built: ./emulator"
+all: device
 
 # ------------------------------------------------------------
-#   Web-only mode
+#   Raspberry Pi Zero + SPI дисплей + GPIO
 # ------------------------------------------------------------
-web: $(WEB_SOURCES)
-	@echo "🔨 Building web server..."
-	$(CXX) $(CXXFLAGS) -DWEB_MODE $^ -o web-server \
-	    $(LDLIBS_COMMON)
-	@echo "✅ Web server built: ./web-server"
-
-# ------------------------------------------------------------
-#   Raspberry Pi Zero + framebuffer + GPIO
-# ------------------------------------------------------------
-device: $(DEVICE_SOURCES)
-	@echo "🔨 Building Pi device version..."
-	$(CXX) $(CXXFLAGS) -DUSE_FB_DISPLAY $^ -o $(TARGET) \
-	    $(LDLIBS_COMMON)
+device: $(COMMON_SOURCES) $(UI_SPI_SOURCE) $(SPLASH_SOURCE) $(GPIO_SOURCE)
+	@echo "🔨 Building Pi device version with SPI display..."
+	$(CXX) $(CXXFLAGS) $^ -o $(TARGET) $(LDLIBS_COMMON)
 	@echo "✅ Device build finished: ./$(TARGET)"
 
 # ------------------------------------------------------------
 #   Очистка
 # ------------------------------------------------------------
 clean:
-	rm -f emulator web-server $(TARGET)
+	rm -f $(TARGET)
 	rm -rf $(BUILD_DIR)
 
 help:
 	@echo "Доступные цели:"
-	@echo "  make emulate  - SDL-эмулятор для ПК"
-	@echo "  make web      - веб-версия без дисплея"
-	@echo "  make device   - версия для Raspberry Pi Zero + framebuffer + GPIO"
-	@echo "  make clean    - очистка"
+	@echo "  make device  - сборка для Raspberry Pi Zero с SPI дисплеем"
+	@echo "  make clean   - очистка"
