@@ -7,8 +7,6 @@
 #include <algorithm>
 
 extern SDL_Renderer* g_renderer;
-extern const int SCREEN_W;
-extern const int SCREEN_H;
 
 // ============================================================
 //   ПИКСЕЛЬНЫЕ ИКОНКИ 8x8

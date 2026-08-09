@@ -1,8 +1,22 @@
 #ifndef EVENT_HANDLER_H
 #define EVENT_HANDLER_H
 
-#include <SDL2/SDL.h>
+#include "core/input.h"
 
-void handle_keydown(SDL_Keycode key, int& selected);
+// ============================================================
+//   ОБРАБОТЧИК ВВОДА
+// ============================================================
+//
+// Больше не привязан к SDL_Keycode.
+//
+// Работает с общим типом InputKey:
+//
+//   - SDL keyboard -> InputKey
+//   - GPIO buttons -> InputKey
+//   - web commands -> InputKey
+//
+// ============================================================
 
-#endif
+void handle_keydown(InputKey key, int& selected);
+
+#endif // EVENT_HANDLER_H

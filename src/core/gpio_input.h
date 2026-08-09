@@ -1,17 +1,22 @@
+#ifndef CORE_GPIO_INPUT_H
+#define CORE_GPIO_INPUT_H
 
-#ifndef GPIO_INPUT_H
-#define GPIO_INPUT_H
+#include "core/input.h"
 
-#include <SDL2/SDL.h>
+// ============================================================
+//   GPIO INPUT
+// ============================================================
+//
+// Опрос физических кнопок Waveshare 1.44" LCD HAT.
+//
+// Возвращаем не SDL_Keycode, а общий InputKey, чтобы ввод
+// был независим от SDL.
+//
+// ============================================================
 
-// Инициализация GPIO пинов (вызывать один раз при старте)
 bool init_gpio_input();
-
-// Очистка и освобождение пинов (вызывать перед выходом из программы)
 void cleanup_gpio_input();
 
-// Опрос кнопок. Возвращает код клавиши (например, SDLK_UP) 
-// или SDLK_UNKNOWN, если ничего не нажато.
-SDL_Keycode poll_gpio_buttons();
+InputKey poll_gpio_buttons();
 
-#endif 
+#endif // CORE_GPIO_INPUT_H

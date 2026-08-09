@@ -1,80 +1,35 @@
-#ifndef FB_DISPLAY_H
-#define FB_DISPLAY_H
+#ifndef UI_FB_DISPLAY_H
+#define UI_FB_DISPLAY_H
 
-#include <string>
-#include <vector>
-#include <cstdint>
-#include "core/wifi.h"
-#include "core/network.h"
+#include "ui/display.h"
 
 // ============================================================
-//   КОНСТАНТЫ ЭКРАНА
+//   FRAMEBUFFER DEVICE
 // ============================================================
-#define SCREEN_W 128
-#define SCREEN_H 128
-#define FB_DEVICE "/dev/fb1"
+//
+// Для связки с fbcp-ili9341 обычно нужно писать в основной
+// framebuffer, который fbcp копирует на SPI-дисплей.
+//
+// Чаще всего это:
+//
+//     /dev/fb0
+//
+// Если у тебя Waveshare поднят отдельным ядерным драйвером
+// без fbcp и появляется как /dev/fb1, тогда можно переопределить:
+//
+//     -DFB_DEVICE="/dev/fb1"
+//
+// или поменять значение ниже.
+//
+// В коде fb_display.cpp также будет поддержка переопределения
+// через переменную окружения:
+//
+//     IKAROS_FB_DEVICE=/dev/fb0 ./ikaros
+//
+// ============================================================
 
-// ============================================================
-//   ЦВЕТА RGB565
-// ============================================================
-#define COLOR_BLACK     0x0000
-#define COLOR_WHITE     0xFFFF
-#define COLOR_RED       0xF800
-#define COLOR_GREEN     0x07E0
-#define COLOR_BLUE      0x001F
-#define COLOR_YELLOW    0xFFE0
-#define COLOR_CYAN      0x07FF
-#define COLOR_MAGENTA   0xF81F
-#define COLOR_GRAY      0x8410
-#define COLOR_DIM_GREEN 0x0240
-#define COLOR_DIM_CYAN  0x0184
-#define COLOR_DIM_GRAY  0x4208
+#ifndef FB_DEVICE
+#define FB_DEVICE "/dev/fb0"
+#endif
 
-// ============================================================
-//   ГЛОБАЛЬНЫЕ ПЕРЕМЕННЫЕ
-// ============================================================
-extern const std::string MENU_NAMES[];
-extern const int MENU_ITEMS;
-extern int g_port_scroll;
-
-// ============================================================
-//   ИНИЦИАЛИЗАЦИЯ / ОЧИСТКА
-// ============================================================
-bool init_display();
-void cleanup_display();
-
-// ============================================================
-//   БАЗОВЫЕ ФУНКЦИИ РИСОВАНИЯ
-// ============================================================
-void draw_fill(uint16_t color);
-void draw_pixel(int x, int y, uint16_t color);
-void draw_line(int x1, int y1, int x2, int y2, uint16_t color);
-void draw_rect(int x, int y, int w, int h, uint16_t color);
-void draw_rect_filled(int x, int y, int w, int h, uint16_t color);
-void draw_text(int x, int y, const std::string& text, uint16_t color);
-void draw_text_small(int x, int y, const std::string& text, uint16_t color);
-
-// ============================================================
-//   ОТРИСОВКА ЭКРАНОВ
-// ============================================================
-void draw_menu(int selected);
-void draw_wifi_select();
-void draw_capturing();
-void draw_capture_success();
-void draw_scanning();
-void draw_scan_results();
-void draw_networks_menu(const std::vector<WiFiNetwork>& networks, int selected, int scroll_offset);
-void draw_decrypt_menu(int selected);
-
-// ============================================================
-//   ФАЙЛОВЫЙ МЕНЕДЖЕР
-// ============================================================
-void draw_file_manager();
-void draw_file_viewer();
-
-// ============================================================
-//   ГЛАВНЫЙ РЕНДЕРИНГ
-// ============================================================
-void render_frame(int selected);
-
-#endif // FB_DISPLAY_H
+#endif // UI_FB_DISPLAY_H
