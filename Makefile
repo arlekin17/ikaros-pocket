@@ -49,12 +49,13 @@ SRCS := \
     src/core/file_manager.cpp \
     src/core/gpio_input.cpp \
     src/core/network.cpp \
+    src/core/splash.cpp \
     src/core/text_viewer.cpp \
     src/core/utils.cpp \
     src/core/wifi.cpp \
     src/ui/gui.cpp \
-    src/ui/st7735.cpp
-
+    src/ui/st7735.cpp \
+    src/core/wifi_connect.cpp \
 # ============================================================
 #   Если хочешь добавить web_server, раскомментируй строку ниже
 # ============================================================

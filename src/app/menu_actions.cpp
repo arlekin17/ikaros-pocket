@@ -2,7 +2,7 @@
 #include "app/app_state.h"
 #include "core/wifi.h"
 #include "core/network.h"
-
+#include "core/wifi_connect.h"
 #include <iostream>
 #include <thread>
 #include <string>
@@ -47,4 +47,18 @@ void action_scan() {
 
 void action_files() {
     set_state(STATE_FILE_MANAGER);
+}
+void action_wifi() {
+    g_wifi_status = "Scanning...";
+    g_wifi_aps.clear();
+    g_wifi_ap_selected = 0;
+    g_wifi_ap_scroll = 0;
+    set_state(STATE_WIFI_CONNECT);
+
+    std::thread([]() {
+        g_wifi_aps = wifi_scan_aps();
+        g_wifi_known = wifi_known_ssids();
+        g_wifi_current = wifi_current_ssid();
+        g_wifi_status = "";
+    }).detach();
 }

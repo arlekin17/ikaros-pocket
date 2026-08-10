@@ -10,10 +10,10 @@
 #include "app/event_handler.h"
 #include "core/input.h"
 #include "core/gpio_input.h"
+#include "core/splash.h"
 #include "ui/display.h"
 
 // Если web_server.h есть, подключим его опционально.
-// Если веб тебе не нужен, это ничего не сломает.
 #if __has_include("web_server.h")
 #include "web_server.h"
 #define HAS_WEB_SERVER 1
@@ -35,11 +35,6 @@ extern "C" void handle_signal(int) {
 
 // ============================================================
 //   WEB-КОМАНДЫ
-// ============================================================
-//
-// Эта функция нужна, если web_server.cpp умеет вызывать команды.
-// Если веб-сервера нет, функция просто останется неиспользуемой.
-//
 // ============================================================
 
 void handle_web_command(const std::string& command) {
@@ -91,6 +86,11 @@ int main() {
         std::cerr << "[GPIO] Input initialization failed, continuing without buttons"
                   << std::endl;
     }
+
+    // ------------------------------------------------------------
+    //   SPLASH-ЭКРАН (splash.png, любая кнопка пропускает)
+    // ------------------------------------------------------------
+    show_splash_screen();
 
     // ------------------------------------------------------------
     //   Веб-сервер (опционально)

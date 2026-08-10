@@ -5,5 +5,6 @@ const std::string MENU_NAMES[MENU_ITEMS] = {
     "Convert",
     "Decrypt",
     "Scan",
-    "Files"
+    "Files",
+    "wifi" 
 };

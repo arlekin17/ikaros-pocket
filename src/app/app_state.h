@@ -1,12 +1,12 @@
 #ifndef APP_STATE_H
 #define APP_STATE_H
-
+#include "core/wifi_connect.h"
 #include <string>
 #include <vector>
 #include "core/wifi.h"
 #include "core/network.h"
 
-enum AppState {
+enum AppState {//все объекты состояний
     STATE_MENU,
     STATE_WIFI_SELECT,
     STATE_CAPTURING,
@@ -14,10 +14,12 @@ enum AppState {
     STATE_SCAN_RESULTS,
     STATE_SCANNING,
     STATE_FILE_MANAGER,
-    STATE_FILE_VIEWER
+    STATE_FILE_VIEWER,
+    STATE_WIFI_CONNECT,
+    STATE_WIFI_KEYBOARD
 };
 
-extern AppState g_state;
+extern AppState g_state; //глобал функция
 
 // Wi-Fi
 extern std::vector<WiFiNetwork> g_wifi_networks;

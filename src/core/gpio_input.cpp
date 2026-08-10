@@ -14,17 +14,16 @@ namespace {
 
 // ============================================================
 //   ПИНЫ WAVESHARE 1.44" LCD HAT
-// ============================================================
+constexpr int GPIO_BASE = 512;
 
-constexpr int PIN_JOY_UP    = 6;
-constexpr int PIN_JOY_DOWN  = 19;
-constexpr int PIN_JOY_LEFT  = 5;
-constexpr int PIN_JOY_RIGHT = 26;
-constexpr int PIN_JOY_PRESS = 13;
-constexpr int PIN_KEY1      = 21;
-constexpr int PIN_KEY2      = 20;
-constexpr int PIN_KEY3      = 16;
-
+constexpr int PIN_JOY_UP    = GPIO_BASE + 6;
+constexpr int PIN_JOY_DOWN  = GPIO_BASE + 19;
+constexpr int PIN_JOY_LEFT  = GPIO_BASE + 5;
+constexpr int PIN_JOY_RIGHT = GPIO_BASE + 26;
+constexpr int PIN_JOY_PRESS = GPIO_BASE + 13;
+constexpr int PIN_KEY1      = GPIO_BASE + 21;
+constexpr int PIN_KEY2      = GPIO_BASE + 20;
+constexpr int PIN_KEY3      = GPIO_BASE + 16;
 const int PINS[] = {
     PIN_JOY_UP,
     PIN_JOY_DOWN,

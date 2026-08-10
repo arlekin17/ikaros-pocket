@@ -20,11 +20,11 @@ namespace {
 // ------------------------------------------------------------
 // Waveshare 1.44" pins
 // ------------------------------------------------------------
-constexpr int LCD_RST_PIN = 27;
-constexpr int LCD_DC_PIN = 25;
-constexpr int LCD_BL_PIN = 24;
+constexpr int GPIO_BASE = 512;
 
-// ------------------------------------------------------------
+constexpr int LCD_RST_PIN = GPIO_BASE + 27;
+constexpr int LCD_DC_PIN  = GPIO_BASE + 25;
+constexpr int LCD_BL_PIN  = GPIO_BASE + 24;
 // ST7735S 128x128 offsets
 // ------------------------------------------------------------
 // Для ориентации MADCTL=0x68 обычно подходит X=1, Y=2.
@@ -438,49 +438,147 @@ void draw_text(
     }
 
     int cursor_x = x;
+    size_t i = 0;
 
-    for (char raw_char : text) {
-        if (cursor_x >= WIDTH) {
-            break;
-        }
+    while (i < text.size() && cursor_x < WIDTH) {
+        unsigned char c = static_cast<unsigned char>(text[i]);
 
-        char c = normalize_char(raw_char);
+        // ASCII символ
+        if (c < 0x80) {
+            if (cursor_x >= WIDTH) break;
 
-        int font_index = static_cast<int>(c - FONT_FIRST) * FONT_WIDTH;
+            char ch = static_cast<char>(c);
+            if (ch >= 'a' && ch <= 'z') {
+                ch = static_cast<char>(ch - 'a' + 'A');
+            }
 
-        for (int col = 0; col < FONT_WIDTH; ++col) {
-            uint8_t bits = FONT5X7[font_index + col];
+            int font_index = -1;
+            const uint8_t* glyph = nullptr;
 
-            for (int row = 0; row < FONT_HEIGHT; ++row) {
-                int px = cursor_x + col;
-                int py = y + row;
+            if (ch >= FONT_FIRST && ch <= FONT_LAST) {
+                font_index = static_cast<int>(ch - FONT_FIRST) * FONT_WIDTH;
+                glyph = &FONT5X7[font_index];
+            }
 
-                if (px < 0 || px >= WIDTH || py < 0 || py >= HEIGHT) {
-                    continue;
+            if (glyph) {
+                for (int col = 0; col < FONT_WIDTH; ++col) {
+                    uint8_t bits = glyph[col];
+
+                    for (int row = 0; row < FONT_HEIGHT; ++row) {
+                        int px = cursor_x + col;
+                        int py = y + row;
+
+                        if (px < 0 || px >= WIDTH || py < 0 || py >= HEIGHT) {
+                            continue;
+                        }
+
+                        bool pixel_on = bits & (1 << row);
+                        put_pixel_unchecked(px, py, pixel_on ? fg : bg);
+                    }
                 }
 
-                bool pixel_on = bits & (1 << row);
+                // Промежуток между символами
+                if (cursor_x + FONT_WIDTH < WIDTH) {
+                    for (int row = 0; row < FONT_HEIGHT; ++row) {
+                        int px = cursor_x + FONT_WIDTH;
+                        int py = y + row;
 
-                put_pixel_unchecked(px, py, pixel_on ? fg : bg);
+                        if (px >= 0 && px < WIDTH && py >= 0 && py < HEIGHT) {
+                            put_pixel_unchecked(px, py, bg);
+                        }
+                    }
+                }
+
+                cursor_x += FONT_ADVANCE;
+            }
+
+            i += 1;
+            continue;
+        }
+
+        // UTF-8: 2 байта (U+0080..U+07FF) - кириллица
+        if ((c & 0xE0) == 0xC0 && i + 1 < text.size()) {
+            unsigned char c2 = static_cast<unsigned char>(text[i + 1]);
+
+            if ((c2 & 0xC0) == 0x80) {
+                uint32_t codepoint = ((c & 0x1F) << 6) | (c2 & 0x3F);
+
+                int font_index = -1;
+                const uint8_t* glyph = nullptr;
+
+                // Кириллица А-Я (U+0410..U+042F)
+                if (codepoint >= CYRILLIC_UPPER_START && codepoint <= CYRILLIC_UPPER_END) {
+                    int offset = codepoint - CYRILLIC_UPPER_START;
+                    font_index = (91 + offset) * FONT_WIDTH; // 91 = после 'Z'
+                    glyph = &FONT5X7[font_index];
+                }
+                // Кириллица а-я (U+0430..U+044F)
+                else if (codepoint >= CYRILLIC_LOWER_START && codepoint <= CYRILLIC_LOWER_END) {
+                    int offset = codepoint - CYRILLIC_LOWER_START;
+                    font_index = (91 + 32 + offset) * FONT_WIDTH; // после А-Я
+                    glyph = &FONT5X7[font_index];
+                }
+                // Ё (U+0401)
+                else if (codepoint == CYRILLIC_YO_UPPER) {
+                    glyph = FONT_YO_UPPER;
+                }
+                // ё (U+0451)
+                else if (codepoint == CYRILLIC_YO_LOWER) {
+                    glyph = FONT_YO_LOWER;
+                }
+
+                if (glyph) {
+                    for (int col = 0; col < FONT_WIDTH; ++col) {
+                        uint8_t bits = glyph[col];
+
+                        for (int row = 0; row < FONT_HEIGHT; ++row) {
+                            int px = cursor_x + col;
+                            int py = y + row;
+
+                            if (px < 0 || px >= WIDTH || py < 0 || py >= HEIGHT) {
+                                continue;
+                            }
+
+                            bool pixel_on = bits & (1 << row);
+                            put_pixel_unchecked(px, py, pixel_on ? fg : bg);
+                        }
+                    }
+
+                    if (cursor_x + FONT_WIDTH < WIDTH) {
+                        for (int row = 0; row < FONT_HEIGHT; ++row) {
+                            int px = cursor_x + FONT_WIDTH;
+                            int py = y + row;
+
+                            if (px >= 0 && px < WIDTH && py >= 0 && py < HEIGHT) {
+                                put_pixel_unchecked(px, py, bg);
+                            }
+                        }
+                    }
+
+                    cursor_x += FONT_ADVANCE;
+                }
+
+                i += 2;
+                continue;
             }
         }
 
-        // Один пиксель промежутка между символами.
-        if (cursor_x + FONT_WIDTH < WIDTH) {
-            for (int row = 0; row < FONT_HEIGHT; ++row) {
-                int px = cursor_x + FONT_WIDTH;
-                int py = y + row;
-
-                if (px >= 0 && px < WIDTH && py >= 0 && py < HEIGHT) {
-                    put_pixel_unchecked(px, py, bg);
-                }
-            }
+        // UTF-8: 3 байта (U+0800..U+FFFF) - пропускаем
+        if ((c & 0xF0) == 0xE0 && i + 2 < text.size()) {
+            i += 3;
+            continue;
         }
 
-        cursor_x += FONT_ADVANCE;
+        // UTF-8: 4 байта (U+10000..U+10FFFF) - пропускаем
+        if ((c & 0xF8) == 0xF0 && i + 3 < text.size()) {
+            i += 4;
+            continue;
+        }
+
+        // Неизвестный символ
+        i += 1;
     }
 }
-
 int text_width(const std::string& text) {
     if (text.empty()) {
         return 0;
