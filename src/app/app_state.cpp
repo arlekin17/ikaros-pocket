@@ -8,11 +8,15 @@ AppState g_state = STATE_MENU;
 std::vector<WiFiNetwork> g_wifi_networks;
 int g_wifi_selected = 0;
 int g_wifi_scroll = 0;
+bool g_wifi_scan_done = false;
 
 std::string g_current_essid;
 bool g_capture_success = false;
 std::string g_capture_status = "";
 int g_capture_anim_frame = 0;
+
+
+int g_port_scroll = 0;
 
 // Глобальные объекты
 FileManager g_file_manager;

@@ -10,7 +10,7 @@
 #include <thread>
 #include <chrono>
 
-extern int g_port_scroll;
+
 extern const std::string MENU_NAMES[];
 
 static std::chrono::steady_clock::time_point g_last_keypress_time;
@@ -27,13 +27,46 @@ void handle_keydown(InputKey key, int& selected) {
             if (g_state == STATE_MENU) {
                 if (selected > 0) selected--;
             } else if (g_state == STATE_WIFI_SELECT) {
-                if (g_wifi_selected > 0) {
-                    g_wifi_selected--;
-                    if (g_wifi_selected < g_wifi_scroll) {
-                        g_wifi_scroll = g_wifi_selected;
-                    }
-                }
-            } else if (g_state == STATE_SCAN_RESULTS) {
+    if (g_wifi_networks.empty()) {
+        break;
+    }
+
+    if (g_wifi_selected < 0 || g_wifi_selected >= (int)g_wifi_networks.size()) {
+        break;
+    }
+
+    std::string interface = find_wifi_interface();
+
+    if (interface.empty()) {
+        std::cout << "Wi-Fi interface not found!" << std::endl;
+        g_state = STATE_MENU;
+        break;
+    }
+
+    const auto& net = g_wifi_networks[g_wifi_selected];
+
+    g_current_essid = net.essid;
+    g_state = STATE_CAPTURING;
+    g_capture_success = false;
+    g_capture_status = "Starting capture...";
+    g_capture_anim_frame = 0;
+
+    std::cout << "▶ Starting capture on: " << net.essid << std::endl;
+
+    // Обязательно копируем значения, а не захватываем ссылки!
+    std::string iface_copy = interface;
+    std::string bssid_copy = net.bssid;
+    std::string channel_copy = net.channel;
+    std::string essid_copy = net.essid;
+
+    std::thread capture_thread([iface_copy, bssid_copy, channel_copy, essid_copy]() {
+        start_real_capture(iface_copy, bssid_copy, channel_copy, essid_copy);
+    });
+
+    capture_thread.detach();
+
+    g_capture_status = "Waiting for handshake";
+} else if (g_state == STATE_SCAN_RESULTS) {
                 if (g_port_scroll > 0) g_port_scroll--;
             } else if (g_state == STATE_FILE_MANAGER) {
                 int idx = g_file_manager.get_selected_index() - 1;

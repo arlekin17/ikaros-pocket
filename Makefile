@@ -1,73 +1,92 @@
-CXX = g++
-
-TARGET = cyberdeck
-SRC_DIR = src
-BUILD_DIR = build
-
 # ============================================================
-#   ФЛАГИ
+#   Ikaros-Pocket - board-only Makefile
 # ============================================================
-
-CXXFLAGS = -std=c++17 -Wall -pthread -O2 -g
-CXXFLAGS += -I$(SRC_DIR)
-CXXFLAGS += -I$(SRC_DIR)/core
-CXXFLAGS += -I$(SRC_DIR)/ui
-CXXFLAGS += -I$(SRC_DIR)/app
-
-LDLIBS_COMMON = -pthread
-
-# ============================================================
-#   ИСХОДНИКИ
+#
+# Сборка только для Raspberry Pi Zero 2W + Waveshare 1.44"
+#
+# Без SDL.
+# Без WEB_MODE.
+# Только GPIO-кнопки и SPI-дисплей.
+#
 # ============================================================
 
-MAIN_SOURCE = $(SRC_DIR)/main.cpp
-WEB_SOURCE = $(SRC_DIR)/web_server.cpp
+CXX ?= g++
 
-# Core-файлы (исключаем старый ошибочный gpio_inpit.cpp)
-CORE_SOURCES := $(filter-out \
-    $(SRC_DIR)/core/gpio_inpit.cpp, \
-    $(wildcard $(SRC_DIR)/core/*.cpp))
+CXXFLAGS := \
+    -std=c++17 \
+    -O2 \
+    -Wall \
+    -Wextra \
+    -Isrc \
+    -DUSE_FB_DISPLAY \
+    -MMD \
+    -MP
 
-APP_SOURCES := $(wildcard $(SRC_DIR)/app/*.cpp)
+LDFLAGS := -pthread
 
-# UI для SPI
-UI_SPI_SOURCE = $(SRC_DIR)/ui/spi_display.cpp
-
-# Дополнительные файлы
-SPLASH_SOURCE = $(SRC_DIR)/core/splash.cpp
-GPIO_SOURCE = $(SRC_DIR)/core/gpio_input.cpp
-
-# Общие источники (без UI и GPIO, т.к. они добавляются отдельно в цель)
-COMMON_SOURCES := \
-    $(MAIN_SOURCE) \
-    $(WEB_SOURCE) \
-    $(CORE_SOURCES) \
-    $(APP_SOURCES)
+TARGET := ikaros-pocket
 
 # ============================================================
-#   ЦЕЛИ
+#   Исходники
+# ============================================================
+#
+# Важно:
+#
+# - app/menu.cpp НЕ компилируем, потому что теперь main в src/main.cpp
+# - core/input.cpp не нужен, это терминальный legacy
+# - core/crypto.cpp пока не компилируем, он завязан на cin/cout/SDL
+# - core/splash.cpp пока не компилируем, он завязан на SDL
+#
 # ============================================================
 
-.PHONY: all device clean help
+SRCS := \
+    src/main.cpp \
+    src/app/app_state.cpp \
+    src/app/event_handler.cpp \
+    src/app/menu_actions.cpp \
+    src/app/menu_data.cpp \
+    src/core/capture.cpp \
+    src/core/file_manager.cpp \
+    src/core/gpio_input.cpp \
+    src/core/network.cpp \
+    src/core/text_viewer.cpp \
+    src/core/utils.cpp \
+    src/core/wifi.cpp \
+    src/ui/gui.cpp \
+    src/ui/st7735.cpp
 
-all: device
+# ============================================================
+#   Если хочешь добавить web_server, раскомментируй строку ниже
+# ============================================================
+#
+# Только если у тебя реально есть файл src/web_server.cpp
+#
+# ============================================================
 
-# ------------------------------------------------------------
-#   Raspberry Pi Zero + SPI дисплей + GPIO
-# ------------------------------------------------------------
-device: $(COMMON_SOURCES) $(UI_SPI_SOURCE) $(SPLASH_SOURCE) $(GPIO_SOURCE)
-	@echo "🔨 Building Pi device version with SPI display..."
-	$(CXX) $(CXXFLAGS) $^ -o $(TARGET) $(LDLIBS_COMMON)
-	@echo "✅ Device build finished: ./$(TARGET)"
+# SRCS += src/web_server.cpp
 
-# ------------------------------------------------------------
+OBJS := $(SRCS:.cpp=.o)
+DEPS := $(OBJS:.o=.d)
+
+# ============================================================
+#   Сборка
+# ============================================================
+
+all: $(TARGET)
+
+$(TARGET): $(OBJS)
+	$(CXX) $(OBJS) -o $@ $(LDFLAGS)
+
+%.o: %.cpp
+	$(CXX) $(CXXFLAGS) -c $< -o $@
+
+# ============================================================
 #   Очистка
-# ------------------------------------------------------------
-clean:
-	rm -f $(TARGET)
-	rm -rf $(BUILD_DIR)
+# ============================================================
 
-help:
-	@echo "Доступные цели:"
-	@echo "  make device  - сборка для Raspberry Pi Zero с SPI дисплеем"
-	@echo "  make clean   - очистка"
+clean:
+	rm -f $(OBJS) $(DEPS) $(TARGET)
+
+-include $(DEPS)
+
+.PHONY: all clean

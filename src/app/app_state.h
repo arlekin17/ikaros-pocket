@@ -23,6 +23,7 @@ extern AppState g_state;
 extern std::vector<WiFiNetwork> g_wifi_networks;
 extern int g_wifi_selected;
 extern int g_wifi_scroll;
+extern bool g_wifi_scan_done;
 
 // Захват
 extern std::string g_current_essid;
@@ -34,6 +35,7 @@ extern int g_capture_anim_frame;
 extern std::vector<DeviceInfo> g_scan_results;
 extern int g_current_device;
 extern bool g_scan_complete;
+extern int g_port_scroll;
 
 // FileManager и TextViewer
 class FileManager;
