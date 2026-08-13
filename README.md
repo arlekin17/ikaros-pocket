@@ -150,7 +150,7 @@ Donate: ([https://dalink.to/arlekin_7](https://dalink.to/arlekin_7))
 
 **Logo & Visual Identity**  
 [Marrttisha] — Logo design and visual concept.  
-Telegram: [@Marrttisha]([https://t.me/channel-name](https://t.me/Marrttisha))
+Telegram: [@Marrttisha]((https://t.me/Marrttisha))
 
 ---
 
