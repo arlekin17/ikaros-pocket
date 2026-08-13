@@ -163,4 +163,3 @@ This project is released strictly for educational purposes and authorized securi
 <p align="center">
   <em>Built with bare hands and bare metal.</em>
 </p>
-```
