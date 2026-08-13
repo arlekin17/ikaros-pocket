@@ -146,10 +146,10 @@ sudo systemctl enable --now ikaros-pocket
 
 **Developer & Firmware**  
 [arlekin] — Hardware assembly, C++ firmware, and UI design.  
-Donate: ([https://github.com/your-nickname](https://dalink.to/arlekin_7))
+Donate: ([https://dalink.to/arlekin_7](https://dalink.to/arlekin_7))
 
 **Logo & Visual Identity**  
-[Martisha] — Logo design and visual concept.  
+[Marrttisha] — Logo design and visual concept.  
 Telegram: [@Marrttisha]([https://t.me/channel-name](https://t.me/Marrttisha))
 
 ---
