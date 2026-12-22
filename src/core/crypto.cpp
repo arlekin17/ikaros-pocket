@@ -14,7 +14,7 @@
 
 void convert_to_22000() {
     // Останавливаем monitor режим, если был активен
-    std::system("sudo airmon-ng stop wlp0s20f3mon 2>/dev/null");
+    std::system("sudo airmon-ng stop wlan0mon 2>/dev/null");
     std::system("sudo systemctl restart NetworkManager");
     
     // Путь к папке с хэшами
