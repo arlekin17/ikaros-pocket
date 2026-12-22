@@ -4,7 +4,7 @@
 #include <string>
 
 // Если пунктов станет больше, просто увеличь количество пунктов
-// и добавь их в MENU_NAMES.
+// и добавь их в menu_data.cpp.
 static constexpr int MENU_ITEMS = 6;
 
 extern const std::string MENU_NAMES[MENU_ITEMS];
