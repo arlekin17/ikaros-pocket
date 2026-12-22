@@ -84,33 +84,7 @@ static InputKey sdl_key_to_input(SDL_Keycode key) {
 
 #endif // SDL mode
 
-// ============================================================
-//   WEB-КОМАНДЫ
-// ============================================================
 
-void handle_web_command(const std::string& command) {
-    if (command == "UP") {
-        handle_keydown(InputKey::Up, g_selected);
-    } else if (command == "DOWN") {
-        handle_keydown(InputKey::Down, g_selected);
-    } else if (command == "LEFT") {
-        handle_keydown(InputKey::Left, g_selected);
-    } else if (command == "RIGHT") {
-        handle_keydown(InputKey::Right, g_selected);
-    } else if (command == "ENTER") {
-        handle_keydown(InputKey::Enter, g_selected);
-    } else if (command == "KEY1") {
-        handle_keydown(InputKey::Key1, g_selected);
-    } else if (command == "KEY2") {
-        handle_keydown(InputKey::Key2, g_selected);
-    } else if (command == "BACK" || command == "KEY3") {
-        handle_keydown(InputKey::Key3, g_selected);
-    } else if (command == "MENU") {
-        set_state(STATE_MENU);
-    } else {
-        std::cout << "[WEB] Unknown command: " << command << std::endl;
-    }
-}
 
 // ============================================================
 //   MAIN
