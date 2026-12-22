@@ -58,18 +58,7 @@ int main() {
     // ------------------------------------------------------------
     show_splash_screen();
 
-    // ------------------------------------------------------------
-    //   Веб-сервер (опционально)
-    // ------------------------------------------------------------
-#ifdef HAS_WEB_SERVER
-    WebServer web_server(8080);
 
-    if (!web_server.start()) {
-        std::cerr << "Failed to start web server on port 8080" << std::endl;
-    } else {
-        std::cout << "Web interface ready at: http://<device-ip>:8080" << std::endl;
-    }
-#endif
 
     set_state(STATE_MENU);
 
