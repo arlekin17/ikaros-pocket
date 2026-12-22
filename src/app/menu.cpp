@@ -20,22 +20,8 @@
 // 2. Raspberry Pi + framebuffer:
 //      -DUSE_FB_DISPLAY
 //
-// 3. Только web-интерфейс, без локального дисплея:
-//      -DWEB_MODE
 //
 // ============================================================
-
-#if !defined(WEB_MODE)
-
-#if defined(USE_FB_DISPLAY)
-#include "ui/display.h"
-#include "core/gpio_input.h"
-#else
-#include <SDL2/SDL.h>
-#include "ui/display.h"
-#endif
-
-#endif // WEB_MODE
 
 // ============================================================
 //   ГЛОБАЛЬНОЕ СОСТОЯНИЕ UI
@@ -46,8 +32,6 @@ int g_selected = 0;
 // ============================================================
 //   SDL -> InputKey
 // ============================================================
-
-#if !defined(WEB_MODE) && !defined(USE_FB_DISPLAY)
 
 static InputKey sdl_key_to_input(SDL_Keycode key) {
     switch (key) {
