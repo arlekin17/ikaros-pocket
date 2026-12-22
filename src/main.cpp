@@ -13,12 +13,6 @@
 #include "core/splash.h"
 #include "ui/display.h"
 
-// Если web_server.h есть, подключим его опционально.
-#if __has_include("web_server.h")
-#include "web_server.h"
-#define HAS_WEB_SERVER 1
-#endif
-
 using namespace std::chrono_literals;
 
 // ============================================================
@@ -31,34 +25,6 @@ static volatile std::sig_atomic_t g_running = 1;
 
 extern "C" void handle_signal(int) {
     g_running = 0;
-}
-
-// ============================================================
-//   WEB-КОМАНДЫ
-// ============================================================
-
-void handle_web_command(const std::string& command) {
-    if (command == "UP") {
-        handle_keydown(InputKey::Up, g_selected);
-    } else if (command == "DOWN") {
-        handle_keydown(InputKey::Down, g_selected);
-    } else if (command == "LEFT") {
-        handle_keydown(InputKey::Left, g_selected);
-    } else if (command == "RIGHT") {
-        handle_keydown(InputKey::Right, g_selected);
-    } else if (command == "ENTER") {
-        handle_keydown(InputKey::Enter, g_selected);
-    } else if (command == "KEY1") {
-        handle_keydown(InputKey::Key1, g_selected);
-    } else if (command == "KEY2") {
-        handle_keydown(InputKey::Key2, g_selected);
-    } else if (command == "BACK" || command == "KEY3") {
-        handle_keydown(InputKey::Key3, g_selected);
-    } else if (command == "MENU") {
-        set_state(STATE_MENU);
-    } else {
-        std::cout << "[WEB] Unknown command: " << command << std::endl;
-    }
 }
 
 // ============================================================
