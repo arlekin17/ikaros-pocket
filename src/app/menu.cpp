@@ -91,27 +91,6 @@ int main(int argc, char* argv[]) {
     }
 #endif
 
-#endif // WEB_MODE
-
-    WebServer web_server(8080);
-
-    if (!web_server.start()) {
-        std::cerr << "Failed to start web server on port 8080" << std::endl;
-    } else {
-        std::cout << "Web interface ready at: http://<device-ip>:8080" << std::endl;
-    }
-
-    set_state(STATE_MENU);
-
-    bool running = true;
-
-    while (running) {
-
-#if defined(WEB_MODE)
-
-        // Web-only mode.
-        // Web server работает в отдельном потоке.
-        std::this_thread::sleep_for(std::chrono::milliseconds(100));
 
 #elif defined(USE_FB_DISPLAY)
 
