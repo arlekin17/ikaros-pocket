@@ -1,4 +1,5 @@
-#include "capture.h"
+
+    #include "capture.h"
 #include <iostream>
 #include <cstdlib>
 #include <cstdio>
@@ -50,7 +51,7 @@ void stop_real_capture() {
         g_airodump_pid = 0;
     }
     std::system("sudo pkill -f airodump-ng 2>/dev/null");
-    std::system("sudo airmon-ng stop " + mon_interface + " 2>/dev/null");
+    std::system("sudo airmon-ng stop wlp0s20f3mon 2>/dev/null");
     std::system("sudo systemctl restart NetworkManager 2>/dev/null");
     g_capture_running = false;
 }
